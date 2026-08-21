@@ -4,10 +4,132 @@
 # configuration settings.
 spack:
   packages:
+    pkg-config:
+      buildable: false
+    autoconf:
+      buildable: false
+    autoconf-archive:
+      buildable: false
+    automake:
+      buildable: false
+    berkeley-db:
+      buildable: false
+    binutils:
+      buildable: false
+    bison:
+      buildable: false
+    blake3:
+      buildable: false
+    bzip2:
+      buildable: false
+    ca-certificates-mozilla:
+      buildable: false
+    cmake:
+      buildable: false
+    curl:
+      buildable: false
+    diffutils:
+      buildable: false
+    file:
+      buildable: false
+    findutils:
+      buildable: false
+    gawk:
+      buildable: false
+    gdbm:
+      buildable: false
+    gettext:
+      buildable: false
+    gmake:
+      buildable: false
+    gmp:
+      buildable: false
+    intel-tbb:
+      buildable: false
+    isl:
+      buildable: false
+    less:
+      buildable: false
+    libiconv:
+      buildable: false
+    libmd:
+      buildable: false
+    libpciaccess:
+      buildable: false
+    libsigsegv:
+      buildable: false
+    libtool:
+      buildable: false
+    m4:
+      buildable: false
+    mimalloc:
+      buildable: false
+    mold:
+      buildable: false
+    mpc:
+      buildable: false
+    mpfr:
+      buildable: false
+    ncurses:
+      buildable: false
+    nghttp2:
+      buildable: false
+    openssl:
+      buildable: false
+    perl:
+      buildable: false
+    pigz:
+      buildable: false
+    pkgconfig:
+      buildable: false
+    readline:
+      buildable: false
+    tar:
+      buildable: false
+    texinfo:
+      buildable: false
+    xz:
+      buildable: false
+    zip:
+      require:
+        - "%c=gcc@:14"
+    zlib:
+      buildable: false
+    zlib-api:
+      require:
+        - zlib
+    zstd:
+      buildable: false
+    python:
+      buildable: false
+    mpi:
+      buildable: false
+      require:
+        - openmpi
+    openmpi:
+      require:
+        - +openshmem
+        - +static
+        - fabrics=ucx
+    expat:
+      buildable: false
+    fftw:
+      buildable: false
+      require:
+        - +openmp
+        - +mpi
+    elpa:
+      buildable: false
+      require:
+        - +openmp
+    # ---- pinned build tools / toolchain (must match the installed builds) ----
+    gcc:
+      buildable: false
+    libxml2:
+      buildable: false
     all:
       prefer:
         - +pic
-        - +ipo
         - +mpi
         - +openmp
         - "%gcc@14:"
@@ -25,16 +147,9 @@ spack:
         - +pic
         - build_system=makefile
         - +shared
-    elpa:
-      require:
-        - +openmp
     fftw-api:
       require:
         - fftw
-    fftw:
-      require:
-        - +openmp
-        - +mpi
     scalapack:
       require:
         - netlib-scalapack
@@ -65,7 +180,7 @@ spack:
         - +cosma
         - +sirius #sirius is not ready for elpa
         - +libvori
-          # - +dftd4
+        - +dftd4
           # wait them until 2025.2 releases
           #- +smeagol
           #- +greenx
@@ -73,6 +188,15 @@ spack:
           #- +hdf5
           #- +trexio
         - +vdwxc
+        - +libint
+        - spec: cuda_arch=60
+          when: +cuda
+        - spec: +cuda
+          when: ^elpa+cuda
+    dbcsr:
+      prefer:
+        - spec: cuda_arch=60
+          when: +cuda
     glib:
       require:
         - "@2.82:"
@@ -83,19 +207,11 @@ spack:
         - +dlaf
     boost:
       require:
-        - cxxstd=23
+        #- cxxstd=23
         - +python # here & below 3 keys, for rdkit
         - +serialization
         - +iostreams
         - +system
-    mpi:
-      require:
-        - openmpi
-    openmpi:
-      require:
-        - +openshmem
-        - +static
-        - fabrics=ucx
     greenx:
       require:
         - +lbasis
@@ -104,34 +220,28 @@ spack:
       require:
         - +hdf5
         - +miniapps
+      prefer:
+        - spec: cuda_arch=60
+          when: +cuda
     dftd4:
       require:
         - build_system=cmake
     blas:
       require:
         - openblas
-          #c:
-      #prefer:
-        #- "gcc@14:"
-          #cxx:
-      #prefer:
-        #- "gcc@14:"
     fortran:
       prefer:
       - gcc
     lapack:
       require:
         - openblas
-          #pika:
-          #require:
-        #- "%gcc@14:"
+    pika:
+      require:
+        - spec: cxxstd=20 cuda_arch=60
+          when: +cuda
     texlive:
       require:
-        #- "%gcc@14:"
         - "@20240312:"
-    mpfr:
-      require:
-        - "@4:"
     cairo:
       require:
         - +fc

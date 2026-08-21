@@ -4,12 +4,125 @@
 # configuration settings.
 spack:
   packages:
+    pkg-config:
+      buildable: false
+    autoconf:
+      buildable: false
+    autoconf-archive:
+      buildable: false
+    automake:
+      buildable: false
+    berkeley-db:
+      buildable: false
+    binutils:
+      buildable: false
+    bison:
+      buildable: false
+    blake3:
+      buildable: false
+    bzip2:
+      buildable: false
+    ca-certificates-mozilla:
+      buildable: false
+    cmake:
+      buildable: false
+    curl:
+      buildable: false
+    diffutils:
+      buildable: false
+    file:
+      buildable: false
+    findutils:
+      buildable: false
+    gawk:
+      buildable: false
+    gdbm:
+      buildable: false
+    gettext:
+      buildable: false
+    gmake:
+      buildable: false
+    gmp:
+      buildable: false
+    intel-tbb:
+      buildable: false
+    isl:
+      buildable: false
+    less:
+      buildable: false
+    libiconv:
+      buildable: false
+    libmd:
+      buildable: false
+    libpciaccess:
+      buildable: false
+    libsigsegv:
+      buildable: false
+    libtool:
+      buildable: false
+    m4:
+      buildable: false
+    mimalloc:
+      buildable: false
+    mold:
+      buildable: false
+    mpc:
+      buildable: false
+    mpfr:
+      buildable: false
+    ncurses:
+      buildable: false
+    nghttp2:
+      buildable: false
+    openssl:
+      buildable: false
+    perl:
+      buildable: false
+    pigz:
+      buildable: false
+    pkgconfig:
+      buildable: false
+    readline:
+      buildable: false
+    tar:
+      buildable: false
+    texinfo:
+      buildable: false
+    util-macros:
+      buildable: false
+    xz:
+      buildable: false
+    zlib:
+      buildable: false
+    zlib-api:
+      require:
+        - zlib
+    zstd:
+      buildable: false
+    # ---- pinned build tools / toolchain (must match the installed builds) ----
+    gcc:
+      buildable: false
+    libxml2:
+      buildable: false
+      prefer:
+        - "~python"
+    # ---- functional requirements ----
+    cuda:
+      require:
+        - "+allow-unsupported-compilers"
     all:
       prefer:
         - +pic
-        - +ipo
         - +mpi
-        - "%gcc@14:"
+    c:
+      prefer:
+        - gcc@16.2.0
+    cxx:
+      prefer:
+        - gcc@16.2.0
+    fortran:
+      prefer:
+        - gcc@16.2.0
     python:
       require:
         - +bz2
@@ -18,15 +131,12 @@ spack:
         - +optimizations
         - +pic
         - ~debug
+        - +ssl
+        - +zstd
+        - "@3.14:"
     llvm:
       require:
-        - +clang
-        - +flang
-        - +mlir
-        - +offload
-        - +zstd
-        - +link_llvm_dylib
-        - ~ipo #llvm+ipo%gcc would give segfault
+        - spec: +clang+flang+mlir+offload+zstd+link_llvm_dylib~ipo+z3+lld+lldb
     hwloc:
       require:
         - ~cairo
@@ -47,9 +157,12 @@ spack:
           #- +xpmem
           #- +knem
         - +vfs
+          #- +cuda
         # verbs, rocm, rdmacm, rc/ud should be enabled along with GPU.
-    #ucc: enable along with GPU.
-    #  require:
+    ucc: # enable along with GPU.
+      require:
+        - spec: +cuda +nccl cuda_arch=60
+          when: ^ucx+cuda
     #    - +rocm
     #    - +rccl
     mpi:
@@ -57,9 +170,9 @@ spack:
         - openmpi
     openmpi:
       require:
-        - +openshmem
-        - +static
-        - fabrics=ucx
+        - spec: +openshmem +static fabrics=ucx ~internal-hwloc ~internal-libevent ~internal-pmix +fortran +ipv6 "@5:"
+        - spec: +cuda cuda_arch=60 fabrics=ucx,ucc
+          when: ^ucx +cuda
         #- fabrics=ucx, ucc enable along with GPU.
     blas:
       require:
@@ -77,21 +190,22 @@ spack:
         - +shared
     elpa:
       require:
-        - +openmp
+        - spec: +openmp +mpi +autotune
+        - spec: +cuda cuda_arch=60
+          when: ^openmpi +cuda
     fftw-api:
       require:
         - fftw
     fftw:
       require:
-        - +openmp
-        - +mpi
+        - spec: +openmp +mpi
     scalapack:
       require:
         - netlib-scalapack
     libxc:
       require:
-        - +kxc
-        - +lxc
+        - spec: +kxc +lxc
+          #- spec: +cuda cuda_arch=60
     hdf5:
       require:
         - +cxx
@@ -103,7 +217,7 @@ spack:
         - +subfiling
   # add package specs to the `specs` list
   specs:
-  - python 
+  - python
   - llvm
   - fftw
   - elpa
@@ -111,3 +225,31 @@ spack:
   view: true
   concretizer:
     unify: true
+    reuse: true
+    duplicates:
+      strategy: minimal
+      max_dupes:
+        default: 1
+        c: 2
+        cxx: 2
+        fortran: 1
+        nmake: 1
+        cmake: 1
+        gmake: 1
+        jom: 1
+        python: 1
+        python-venv: 1
+        py-cython: 1
+        py-flit-core: 1
+        py-pip: 1
+        py-setuptools: 1
+        py-setuptools-scm: 1
+        py-versioneer: 1
+        py-wheel: 1
+        xcb-proto: 1
+        gcc: 2
+        llvm: 2
+  env_vars:
+    set:
+      CUDAFLAGS: "-allow-unsupported-compiler"
+      NVCC_APPEND_FLAGS: "-allow-unsupported-compiler -ccbin /usr/bin/g++" # for unsupported GCC main compiler
