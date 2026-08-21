@@ -12,7 +12,6 @@ spack:
     binutils:
       require:
       - +gas
-      - +gold
       - +gprofng
       - +headers
       - +ld
@@ -21,7 +20,7 @@ spack:
       - ~interwork
       - ~libiberty
   specs: # Before spack merge patches for gcc-15, stay at gcc-14
-  - gcc@14+binutils+mold+bootstrap~strip+piclibs+graphite%gcc
+  - gcc@16+binutils+bootstrap+graphite+piclibs~strip%gcc
   view: true
   concretizer:
     unify: true
